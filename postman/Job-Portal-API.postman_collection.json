@@ -1,0 +1,764 @@
+{
+  "info": {
+    "_postman_id": "8f5a2b1c-9d3e-4f7a-8b2c-1e4d5f6a7b8c",
+    "name": "Job Portal API",
+    "description": "Complete Job Portal REST API collection for Job Seekers, Employers, and Admins. Features JWT authentication (cookie & Bearer), role-based authorization, job posting, application workflows, and admin monitoring.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:6000",
+      "type": "string"
+    },
+    {
+      "key": "jobSeekerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "employerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "adminToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "jobId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "applicationId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01. Authentication & Profile",
+      "item": [
+        {
+          "name": "Register Job Seeker",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"John Doe\",\n  \"email\": \"john.seeker@example.com\",\n  \"password\": \"secret123\",\n  \"role\": \"JOB_SEEKER\",\n  \"skills\": [\"JavaScript\", \"Node.js\", \"React\", \"MongoDB\"],\n  \"location\": {\n    \"city\": \"San Francisco\",\n    \"state\": \"CA\",\n    \"country\": \"USA\"\n  },\n  \"education\": {\n    \"degree\": \"B.Tech Computer Science\",\n    \"institution\": \"State University\",\n    \"passYear\": 2023\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "register"]
+            }
+          }
+        },
+        {
+          "name": "Register Employer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sarah Connor\",\n  \"email\": \"sarah.employer@techcorp.com\",\n  \"password\": \"employer123\",\n  \"role\": \"EMPLOYER\",\n  \"company\": {\n    \"name\": \"TechCorp Global\",\n    \"website\": \"https://techcorp.example.com\",\n    \"description\": \"Leading cloud software engineering firm\",\n    \"industry\": \"Information Technology\"\n  },\n  \"location\": {\n    \"city\": \"Austin\",\n    \"state\": \"TX\",\n    \"country\": \"USA\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "register"]
+            }
+          }
+        },
+        {
+          "name": "Login Job Seeker",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('jobSeekerToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"john.seeker@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Employer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('employerToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"sarah.employer@techcorp.com\",\n  \"password\": \"employer123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "login"]
+            }
+          }
+        },
+        {
+          "name": "Login Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "if (jsonData.token) {",
+                  "    pm.collectionVariables.set('adminToken', jsonData.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@jobportal.com\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Johnathan Doe\",\n  \"skills\": [\"JavaScript\", \"TypeScript\", \"Node.js\", \"React\", \"MongoDB\", \"Docker\"],\n  \"location\": {\n    \"city\": \"San Francisco\",\n    \"state\": \"CA\",\n    \"country\": \"USA\"\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/profile",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "profile"]
+            }
+          }
+        },
+        {
+          "name": "Change Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"oldPassword\": \"secret123\",\n  \"newPassword\": \"newSecret456\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/change-password",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "change-password"]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth-api/logout",
+              "host": ["{{baseUrl}}"],
+              "path": ["auth-api", "logout"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Job Seeker APIs",
+      "item": [
+        {
+          "name": "Browse All Open Jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Search & Filter Jobs",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/jobs?search=Backend&location=Remote&employmentType=FULL_TIME&minSalary=70000&skill=Node.js",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "jobs"],
+              "query": [
+                { "key": "search", "value": "Backend" },
+                { "key": "location", "value": "Remote" },
+                { "key": "employmentType", "value": "FULL_TIME" },
+                { "key": "minSalary", "value": "70000" },
+                { "key": "skill", "value": "Node.js" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Job Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/jobs/{{jobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "jobs", "{{jobId}}"]
+            }
+          }
+        },
+        {
+          "name": "Apply for Job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('applicationId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jobId\": \"{{jobId}}\",\n  \"resumeUrl\": \"https://myportfolio.example.com/resume.pdf\",\n  \"coverLetter\": \"I have 3+ years experience building Node.js backend services and REST APIs.\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "applications"]
+            }
+          }
+        },
+        {
+          "name": "View My Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "applications"]
+            }
+          }
+        },
+        {
+          "name": "View Specific Application",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/applications/{{applicationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "applications", "{{applicationId}}"]
+            }
+          }
+        },
+        {
+          "name": "Withdraw Application",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{jobSeekerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/jobseeker-api/applications/{{applicationId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["jobseeker-api", "applications", "{{applicationId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Employer APIs",
+      "item": [
+        {
+          "name": "Post a New Job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "let jsonData = pm.response.json();",
+                  "if (jsonData.data && jsonData.data._id) {",
+                  "    pm.collectionVariables.set('jobId', jsonData.data._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Senior Backend Engineer\",\n  \"companyName\": \"TechCorp Global\",\n  \"description\": \"We are looking for an experienced Node.js / MongoDB developer to scale our platform microservices.\",\n  \"location\": \"Remote\",\n  \"employmentType\": \"FULL_TIME\",\n  \"salaryRange\": {\n    \"min\": 80000,\n    \"max\": 120000\n  },\n  \"requiredSkills\": [\"Node.js\", \"Express\", \"MongoDB\", \"JWT\", \"Docker\"],\n  \"experienceRequirement\": 3,\n  \"applicationDeadline\": \"2027-12-31T23:59:59.999Z\",\n  \"jobStatus\": \"OPEN\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "View My Posted Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "View Employer Job by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs/{{jobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs", "{{jobId}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Job Posting",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Lead Backend Architect\",\n  \"salaryRange\": {\n    \"min\": 95000,\n    \"max\": 140000\n  },\n  \"experienceRequirement\": 4\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs/{{jobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs", "{{jobId}}"]
+            }
+          }
+        },
+        {
+          "name": "View Applications for Specific Job",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs/{{jobId}}/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs", "{{jobId}}", "applications"]
+            }
+          }
+        },
+        {
+          "name": "View All Applications for Employer",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "applications"]
+            }
+          }
+        },
+        {
+          "name": "Update Application Status (Shortlist/Hire/Reject)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"SHORTLISTED\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/applications/{{applicationId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "applications", "{{applicationId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete Job Posting",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{employerToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/employer-api/jobs/{{jobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["employer-api", "jobs", "{{jobId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Admin APIs",
+      "item": [
+        {
+          "name": "Get Dashboard Statistics",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/dashboard-stats",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "dashboard-stats"]
+            }
+          }
+        },
+        {
+          "name": "Get All Users",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/users",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "users"]
+            }
+          }
+        },
+        {
+          "name": "Filter Users by Role",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/users?role=JOB_SEEKER",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "users"],
+              "query": [
+                { "key": "role", "value": "JOB_SEEKER" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get User Details by ID",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "Block or Unblock User",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isActive\": false\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/users/{{userId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "users", "{{userId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "Delete User as Admin",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/users/{{userId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "users", "{{userId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Platform Jobs",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/jobs",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "jobs"]
+            }
+          }
+        },
+        {
+          "name": "Delete Job as Admin Moderation",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/jobs/{{jobId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "jobs", "{{jobId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get All Platform Applications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/admin-api/applications",
+              "host": ["{{baseUrl}}"],
+              "path": ["admin-api", "applications"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
